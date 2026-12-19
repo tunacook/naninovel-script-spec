@@ -8,7 +8,7 @@ const ALLOWED_EXTENSIONS = [".nani"];
  * Naninovelのラベル構文であるかどうか
  * @param line
  */
-function isLabelLine(line: string): boolean {
+export function isLabelLine(line: string): boolean {
   return line.trimStart().startsWith("#");
 }
 
@@ -16,7 +16,7 @@ function isLabelLine(line: string): boolean {
  * Naninovelのスクリプト構文であるかどうか
  * @param line
  */
-function isCommandLine(line: string): boolean {
+export function isCommandLine(line: string): boolean {
   return line.trimStart().startsWith("@");
 }
 
@@ -24,8 +24,86 @@ function isCommandLine(line: string): boolean {
  * Naninovelのコメント構文であるかどうか
  * @param line
  */
-function isCommentLine(line: string): boolean {
+export function isCommentLine(line: string): boolean {
   return line.trimStart().startsWith(";");
+}
+
+/**
+ * ラベル行（`# name`）のラベル名を返す。ラベル行でなければ null
+ * @param line
+ */
+export function labelName(line: string): string | null {
+  if (!isLabelLine(line)) return null;
+  return line.trim().slice(1).trim();
+}
+
+/** コマンド行を分けたもの */
+export interface NaninovelCommand {
+  /** コマンド名（`@` を除き、小文字にしたもの。Naninovel のコマンド名は大文字・小文字を区別しない） */
+  name: string;
+  /** 引数（空白で区切ったもの。`"..."` と `{...}` の中の空白では区切らない） */
+  args: string[];
+}
+
+/**
+ * コマンドの引数を空白で区切る。`"..."` と `{...}` の中の空白では区切らない
+ * @param s `@command` より後ろの文字列
+ */
+export function splitCommandArgs(s: string): string[] {
+  const tokens: string[] = [];
+  let cur = "";
+  let quote = false;
+  let brace = 0;
+  for (const ch of s) {
+    if (ch === '"') quote = !quote;
+    else if (!quote && ch === "{") brace++;
+    else if (!quote && ch === "}") brace = Math.max(0, brace - 1);
+    if (/\s/.test(ch) && !quote && brace === 0) {
+      if (cur) tokens.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) tokens.push(cur);
+  return tokens;
+}
+
+/**
+ * コマンド行（`@back Forest time:0 !wait`）をコマンド名と引数に分ける。コマンド行でなければ null
+ * @param line
+ */
+export function parseCommand(line: string): NaninovelCommand | null {
+  if (!isCommandLine(line)) return null;
+  const m = line.trim().match(/^@(\S+)\s*(.*)$/);
+  if (!m || m[1] === undefined) return null;
+  return { name: m[1].toLowerCase(), args: splitCommandArgs(m[2] ?? "") };
+}
+
+/**
+ * 名前付き引数（`time:0` の `0`）の値を返す。引数名は大文字・小文字を区別しない。なければ null
+ * @param command
+ * @param key 引数名（`time` など）
+ */
+export function namedArg(
+  command: NaninovelCommand,
+  key: string,
+): string | null {
+  const prefix = key.toLowerCase() + ":";
+  const found = command.args.find((a) => a.toLowerCase().startsWith(prefix));
+  return found === undefined ? null : found.slice(prefix.length);
+}
+
+/**
+ * 名前なし引数（`@back Forest` の `Forest`）を返す。
+ * 最初の引数が `name:value` や `!flag` / `flag!` の形なら名前なし引数はないので null
+ * @param command
+ */
+export function namelessArg(command: NaninovelCommand): string | null {
+  const first = command.args[0];
+  if (first === undefined || /^\w+:/.test(first) || /^!\w+$|^\w+!$/.test(first))
+    return null;
+  return first;
 }
 
 export function isExtNani(fullPath: string): boolean {

@@ -7,7 +7,16 @@ import {
   trimAuthor,
   trimBracket,
   trimSquareBrackets,
+  isCommandLine,
+  isLabelLine,
+  isCommentLine,
+  labelName,
+  splitCommandArgs,
+  parseCommand,
+  namedArg,
+  namelessArg,
 } from "./naninovel";
+import type { NaninovelCommand } from "./naninovel";
 
 export {
   isSkipNaninovelSyntax,
@@ -18,4 +27,13 @@ export {
   trimAuthor,
   trimBracket,
   trimSquareBrackets,
+  isCommandLine,
+  isLabelLine,
+  isCommentLine,
+  labelName,
+  splitCommandArgs,
+  parseCommand,
+  namedArg,
+  namelessArg,
 };
+export type { NaninovelCommand };
