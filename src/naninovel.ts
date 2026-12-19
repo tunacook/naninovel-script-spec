@@ -70,7 +70,7 @@ export function splitCommandArgs(s: string): string[] {
 }
 
 /**
- * コマンド行（`@back roof_001 time:0 !wait`）をコマンド名と引数に分ける。コマンド行でなければ null
+ * コマンド行（`@back Forest time:0 !wait`）をコマンド名と引数に分ける。コマンド行でなければ null
  * @param line
  */
 export function parseCommand(line: string): NaninovelCommand | null {
@@ -95,7 +95,7 @@ export function namedArg(
 }
 
 /**
- * 名前なし引数（`@back roof_001` の `roof_001`）を返す。
+ * 名前なし引数（`@back Forest` の `Forest`）を返す。
  * 最初の引数が `name:value` や `!flag` / `flag!` の形なら名前なし引数はないので null
  * @param command
  */

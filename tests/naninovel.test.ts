@@ -104,19 +104,19 @@ describe("trimRuby test", () => {
 
 describe("行の種別 test", () => {
   test("コマンド行", () => {
-    expect(isCommandLine("@back roof_001")).toBe(true);
+    expect(isCommandLine("@back Forest")).toBe(true);
     expect(isCommandLine("    @stopBgm")).toBe(true);
-    expect(isCommandLine("レイチェル: @じゃない")).toBe(false);
+    expect(isCommandLine("Kohaku: @じゃない")).toBe(false);
   });
 
   test("ラベル行", () => {
-    expect(isLabelLine("# LEVEL_foo_RETURN")).toBe(true);
+    expect(isLabelLine("# Chapter2")).toBe(true);
     expect(isLabelLine("  #start")).toBe(true);
     expect(isLabelLine("@goto #start")).toBe(false);
   });
 
   test("コメント行", () => {
-    expect(isCommentLine("; lint-disable-next-line vignette")).toBe(true);
+    expect(isCommentLine("; コメント")).toBe(true);
     expect(isCommentLine("  ;コメント")).toBe(true);
     expect(isCommentLine("地の文。")).toBe(false);
   });
@@ -124,7 +124,7 @@ describe("行の種別 test", () => {
 
 describe("labelName test", () => {
   test("ラベル名を返す", () => {
-    expect(labelName("# LEVEL_foo_RETURN")).toBe("LEVEL_foo_RETURN");
+    expect(labelName("# Chapter2")).toBe("Chapter2");
     expect(labelName("  #start  ")).toBe("start");
   });
 
@@ -135,8 +135,8 @@ describe("labelName test", () => {
 
 describe("splitCommandArgs test", () => {
   test("空白で区切る", () => {
-    expect(splitCommandArgs("roof_001  time:0 !wait")).toEqual([
-      "roof_001",
+    expect(splitCommandArgs("Forest  time:0 !wait")).toEqual([
+      "Forest",
       "time:0",
       "!wait",
     ]);
@@ -155,11 +155,9 @@ describe("splitCommandArgs test", () => {
 
 describe("parseCommand test", () => {
   test("コマンド名を小文字にして引数と分ける", () => {
-    expect(
-      parseCommand("  @Camera set:VignetteWhiteController.true time:0 !wait"),
-    ).toEqual({
+    expect(parseCommand("  @Camera set:Bloom.true time:0 !wait")).toEqual({
       name: "camera",
-      args: ["set:VignetteWhiteController.true", "time:0", "!wait"],
+      args: ["set:Bloom.true", "time:0", "!wait"],
     });
   });
 
@@ -168,17 +166,17 @@ describe("parseCommand test", () => {
   });
 
   test("コマンド行でなければ null", () => {
-    expect(parseCommand("レイチェル: こんにちは。")).toBeNull();
+    expect(parseCommand("Kohaku: こんにちは。")).toBeNull();
     expect(parseCommand("; @back black")).toBeNull();
   });
 });
 
 describe("namedArg test", () => {
-  const command = { name: "back", args: ["roof_001", "Time:0", "id:Still"] };
+  const command = { name: "back", args: ["Forest", "Time:0", "id:Overlay"] };
 
   test("引数名は大文字・小文字を区別しない", () => {
     expect(namedArg(command, "time")).toBe("0");
-    expect(namedArg(command, "ID")).toBe("Still");
+    expect(namedArg(command, "ID")).toBe("Overlay");
   });
 
   test("なければ null", () => {
@@ -189,8 +187,8 @@ describe("namedArg test", () => {
 describe("namelessArg test", () => {
   test("最初の引数を返す", () => {
     expect(
-      namelessArg({ name: "back", args: ["roof_001.DropFade", "time:1"] }),
-    ).toBe("roof_001.DropFade");
+      namelessArg({ name: "back", args: ["Forest.DropFade", "time:1"] }),
+    ).toBe("Forest.DropFade");
   });
 
   test("最初の引数が名前付き・フラグなら null", () => {
