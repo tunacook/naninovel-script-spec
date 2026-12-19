@@ -30,8 +30,16 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/index.ts
 var index_exports = {};
 __export(index_exports, {
+  isCommandLine: () => isCommandLine,
+  isCommentLine: () => isCommentLine,
   isExtNani: () => isExtNani,
+  isLabelLine: () => isLabelLine,
   isSkipNaninovelSyntax: () => isSkipNaninovelSyntax,
+  labelName: () => labelName,
+  namedArg: () => namedArg,
+  namelessArg: () => namelessArg,
+  parseCommand: () => parseCommand,
+  splitCommandArgs: () => splitCommandArgs,
   trimAuthor: () => trimAuthor,
   trimBrTag: () => trimBrTag,
   trimBracket: () => trimBracket,
@@ -52,6 +60,46 @@ function isCommandLine(line) {
 }
 function isCommentLine(line) {
   return line.trimStart().startsWith(";");
+}
+function labelName(line) {
+  if (!isLabelLine(line)) return null;
+  return line.trim().slice(1).trim();
+}
+function splitCommandArgs(s) {
+  const tokens = [];
+  let cur = "";
+  let quote = false;
+  let brace = 0;
+  for (const ch of s) {
+    if (ch === '"') quote = !quote;
+    else if (!quote && ch === "{") brace++;
+    else if (!quote && ch === "}") brace = Math.max(0, brace - 1);
+    if (/\s/.test(ch) && !quote && brace === 0) {
+      if (cur) tokens.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) tokens.push(cur);
+  return tokens;
+}
+function parseCommand(line) {
+  if (!isCommandLine(line)) return null;
+  const m = line.trim().match(/^@(\S+)\s*(.*)$/);
+  if (!m || m[1] === void 0) return null;
+  return { name: m[1].toLowerCase(), args: splitCommandArgs(m[2] ?? "") };
+}
+function namedArg(command, key) {
+  const prefix = key.toLowerCase() + ":";
+  const found = command.args.find((a) => a.toLowerCase().startsWith(prefix));
+  return found === void 0 ? null : found.slice(prefix.length);
+}
+function namelessArg(command) {
+  const first = command.args[0];
+  if (first === void 0 || /^\w+:/.test(first) || /^!\w+$|^\w+!$/.test(first))
+    return null;
+  return first;
 }
 function isExtNani(fullPath) {
   return ALLOWED_EXTENSIONS.includes(path.extname(fullPath).toLowerCase());
@@ -86,8 +134,16 @@ function isSkipNaninovelSyntax(line) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  isCommandLine,
+  isCommentLine,
   isExtNani,
+  isLabelLine,
   isSkipNaninovelSyntax,
+  labelName,
+  namedArg,
+  namelessArg,
+  parseCommand,
+  splitCommandArgs,
   trimAuthor,
   trimBrTag,
   trimBracket,
